@@ -95,7 +95,7 @@ async function create(ev) {
 
 function renderDraft(r, state, paid) {
   const d = r.draft, c = r.checks;
-  const amountAsset = (d.amountBaseUnits / 1e6).toFixed(2);
+  const amountAsset = (d.amountBaseUnits / 1e6).toFixed(6); // every digit: outside Bitcoin the amount ends in a small random tail
   const where = c.checks.map((x) => x.where === "draft.receiverAddress" ? "the draft" : x.where.startsWith("tx-template") ? "the wallet instructions" : "the QR link").join(", ").replace(/, ([^,]*)$/, " and $1");
   const banner = c.allMatch
     ? `<div class="banner ok" role="status"><span class="icon">${ICON.check}</span><div><strong>Address matches your ${kind()}</strong><p>All ${payee.address.length} characters match in ${where}.</p></div></div>`
@@ -120,7 +120,7 @@ function renderDraft(r, state, paid) {
             <div>
               <div class="amount">${esc(money(d.fiatAmount, d.fiatCurrency))}<small>${esc(amountAsset)} ${esc(d.currency.toUpperCase())} on ${esc(d.network)} · to ${esc(payee.label)}</small></div>
               <div class="actions" style="margin-top:20px"><a class="btn btn-primary" href="${esc(d.paymentUri)}">${ICON.wallet} Open in your wallet</a></div>
-              <p class="fine" style="margin-top:12px">Or scan the QR code with your phone wallet.</p>
+              <p class="fine" style="margin-top:12px">Or scan the QR code with your phone wallet. Pay the amount shown, with every digit, not a rounded amount.</p>
             </div>
           </div>`}
         <div class="addr-label"><h2 style="margin:0">Paying to</h2><span>${c.allMatch ? `Matches ${kind()}` : "Does not match"}</span></div>

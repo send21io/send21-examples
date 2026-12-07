@@ -52,6 +52,7 @@ const r = await createMonthlyDraft(api, payee);
 line(`   Idempotency-Key: ${r.idempotencyKey}`);
 line(`   draft ${r.draft.id}  status ${r.draft.status}  ${r.draft.fiatAmount} ${r.draft.fiatCurrency} = ${(r.draft.amountBaseUnits / 1e6).toFixed(6)} ${r.draft.currency?.toUpperCase()} on ${r.draft.network}`);
 if (r.requoted) line(`   price lock had run out: re-quoted (POST /drafts/{id}/requote), same draft`);
+line(`   pay exactly ${r.draft.amountBaseUnits} base units; the last digits are a random security tail (amountTailBaseUnits ${r.draft.amountTailBaseUnits ?? 0}), not a rounding`);
 line(`   price locked until ${r.draft.quote?.lockedUntil ?? r.draft.quote?.expiresAt ?? "n/a"}; draft expires ${r.draft.expiresAt}`);
 line(`   paymentUri: ${r.draft.paymentUri}`);
 

@@ -91,6 +91,7 @@ function pick(d) {
   return {
     id: d.id, status: d.status, network: d.network, currency: d.currency, receiverAddress: d.receiverAddress,
     amountBaseUnits: d.amountBaseUnits, fiatCurrency: d.fiatCurrency, fiatAmount: d.fiatAmount, memo: d.memo,
+    amountTailBaseUnits: d.amountTailBaseUnits ?? 0, tokenAddress: d.tokenAddress ?? null, paymentReference: d.paymentReference ?? null,
     paymentUri: d.paymentUri, expiresAt: d.expiresAt, lockedUntil: d.quote?.lockedUntil ?? d.quote?.expiresAt ?? null,
   };
 }
@@ -100,8 +101,11 @@ export async function readDraftStatus(mcp, draftId) {
   return { status: s.status, paidTxId: s.paidTxId ?? null, confirmedAt: s.confirmedAt ?? null, reviewState: s.reviewState ?? null };
 }
 
-// Mark paid only for this task's draft, asset, network and billed amount.
-// draft.confirmed carries draftId, sentCurrency, network and amountSats (base units);
+// Mark paid only for this task's draft, asset, network and amount to pay.
+// draft.confirmed carries draftId, sentCurrency, network and amountSats (base units). The draft's amount
+// (amountBaseUnits, the same number as amountSats) includes the random security tail send21 adds outside
+// Bitcoin, so compare against the draft that was created, never against the fiat-converted crypto amount;
+// the amount the draft asked for in crypto before the tail would never match.
 // orderId is only set for pay-link payments, so a draft is matched by its id.
 export function confirmsDraft(event, data, draft) {
   return event === "draft.confirmed" && Boolean(draft) && data?.draftId === draft.id

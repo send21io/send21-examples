@@ -82,3 +82,24 @@ describe("statusComment", () => {
     assert.doesNotMatch(text, /spend limit|gateway|processor|x402/i);
   });
 });
+
+describe("statusComment amount and reference", () => {
+  const base = {
+    id: "3f6c2a9e-5d1b-4c8e-9a7f-2b4d6e8f0a1c", status: "AwaitingPayment", receiverAddress: "0xReceiver", network: "Base",
+    currency: "Usdc", fiatAmount: 50, fiatCurrency: "EUR", amountSats: 54004317, amountTailBaseUnits: 4317,
+    tokenAddress: "0xToken", paymentUri: "ethereum:0xToken@8453/transfer?address=0xReceiver&uint256=54004317",
+    paymentReference: { value: "0xabc", method: "erc20-calldata-suffix", calldata: "0xa9059cbb00", note: "n" },
+  };
+  it("shows the exact amount with its tail, the token contract and the reference calldata", () => {
+    const text = statusComment({ draft: base, status: { status: "AwaitingPayment" } });
+    assert.match(text, /Pay exactly: 54004317 base units \(includes a random tail of 4317/);
+    assert.match(text, /Token contract: `0xToken`/);
+    assert.match(text, /Payment reference \(erc20-calldata-suffix\)/);
+    assert.match(text, /transaction data to the token contract: `0xa9059cbb00`/);
+  });
+  it("shows nothing extra on Bitcoin", () => {
+    const text = statusComment({ draft: { ...base, network: "Mainnet", currency: "Btc", amountTailBaseUnits: 0, tokenAddress: null, paymentReference: null }, status: {} });
+    assert.doesNotMatch(text, /random tail|Payment reference|Token contract/);
+  });
+});
+

@@ -38,6 +38,10 @@ Drafts have no `orderId` and no `reuseOpenForOrder`. Those exist only for pay li
 
 A fiat price is locked for 15 minutes. If the lock ran out but the draft is still within its life (24 hours by default), the agent re-quotes it (`POST /api/v1/drafts/{id}/requote`) instead of creating a second draft. A cancelled or expired draft for the same task id is not replaced on its own: give the task a new id.
 
+### Pay the amount shown
+
+Outside Bitcoin send21 adds a small random tail to every amount (under one cent for stablecoins: 50 USDC becomes for example 50.004317 USDC), so `amountBaseUnits` ends in odd digits. The review screen and the CLI show every digit; the payer pays that amount exactly, never a rounded one. `amountTailBaseUnits` says how much was added. On Solana and for USDC, USDT or EURC on Ethereum, Base, Arbitrum and Polygon the draft also has a `paymentReference` (shown in the CLI). The Solana Pay link carries it; an EIP-681 wallet link cannot, so that transfer counts by its exact amount if it lands 15 seconds or more after the draft was created. An agent that pays itself sends `paymentReference.calldata` to `tokenAddress`. Webhooks are matched on `draftId` and the draft's own amount, never on the crypto amount first asked for. Why: https://send21.io/docs/currencies#why-odd-amount
+
 ## Run it
 
 Requires Node.js 20 or newer.

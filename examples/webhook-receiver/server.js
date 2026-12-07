@@ -48,7 +48,12 @@ export function handleEvent(payload, log = console.log) {
       // A transfer within 10% of the billed amount arrived, but not the exact
       // amount (for example an exchange withdrawal that deducted a fee). It does
       // not pay the draft. Do not mark the order paid. Flag it for a human, who
-      // can accept it in the send21 app or with POST /api/v1/drafts/{id}/accept-received.
+      // can accept it in the send21 app or with POST /api/v1/drafts/{id}/accept-received,
+      // or decline it with POST /api/v1/drafts/{id}/reject-received. On a draft with a
+      // paymentReference, a different amount that does not carry the reference cannot be
+      // accepted (409; amountMismatch.acceptBlocked says why): decline it.
+      // Reconcile on draftId, orderId, amountSats or the fiat price, never on the crypto
+      // amount the shop first asked for (outside Bitcoin amountSats includes a random tail).
       log(
         `amount mismatch, needs review: order=${data.orderId ?? "-"} draft=${data.draftId} ` +
           `received ${data.receivedAmount ?? "?"} ${data.sentCurrency ?? ""}, billed ${data.sentAmount ?? "?"} ${data.sentCurrency ?? ""} ` +

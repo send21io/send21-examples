@@ -24,7 +24,7 @@ The folder `send21/` follows the layout of Cal.com's app store (`packages/app-st
    - `draft.confirmed` with the same `paymentRequestId`, `orderId`, `fiatCurrency` and `fiatAmount` → `handlePaymentSuccess` confirms the booking,
    - same event with another price → kept pending for you to check,
    - `payment_request.expired` while unpaid → booking cancelled with reason "Payment link expired unpaid" (unless a differing transfer is waiting for your decision),
-   - `draft.amount_mismatch`, `draft.mismatch_reminder`, `draft.mismatch_unresolved` → kept pending; decide in send21 with accept-received or reject-received.
+   - `draft.amount_mismatch`, `draft.mismatch_reminder`, `draft.mismatch_unresolved` → kept pending; decide in send21 with accept-received or reject-received. On a payment with a payment reference, a different amount without the reference cannot be accepted (409, `amountMismatch.acceptBlocked`), only declined.
 
 ## Install into a Cal.com checkout
 

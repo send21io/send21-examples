@@ -78,3 +78,15 @@ test("draft.confirmed matches on draftId, asset, network and amount", () => {
   assert.equal(confirmsDraft("draft.confirmed", { ...data, amountSats: 1 }, draft), false);
   assert.equal(confirmsDraft("draft.seen", data, draft), false);
 });
+
+test("the reviewed draft carries the tail and the payment reference, and the amount is the draft's own", async () => {
+  const f = fakes();
+  const withRef = { ...await f.api.post("/drafts", {}), amountTailBaseUnits: 4821, paymentReference: { value: "REF", method: "solana-pay-reference", calldata: null, note: "n" } };
+  const g = { mcp: f.mcp, api: { async post() { return withRef; } } };
+  const r = await draftPaymentForDoneTask(g, cfg);
+  assert.equal(r.draft.amountTailBaseUnits, 4821);
+  assert.equal(r.draft.paymentReference.value, "REF");
+  assert.equal(confirmsDraft("draft.confirmed", { draftId: "d1", sentCurrency: "USDT", network: "Solana", amountSats: withRef.amountBaseUnits }, withRef), true);
+  // the amount the shop first asked for in crypto (without the tail) is not what is paid
+  assert.equal(confirmsDraft("draft.confirmed", { draftId: "d1", sentCurrency: "USDT", network: "Solana", amountSats: withRef.amountBaseUnits - 4821 }, withRef), false);
+});

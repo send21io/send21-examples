@@ -36,6 +36,13 @@ if (first.stopped) { say(`\n  STOPPED: ${first.reason}`); process.exit(0); }
 const d = first.draft;
 say(`\n  draft:     ${d.id}  status ${d.status}`);
 say(`  amount:    ${d.fiatAmount} ${d.fiatCurrency} = ${(d.amountBaseUnits / 1e6).toFixed(6)} ${d.currency.toUpperCase()} on ${d.network}`);
+say(`  pay exactly ${d.amountBaseUnits} base units (${(d.amountBaseUnits / 1e6).toFixed(6)}); the last digits are a random security tail (amountTailBaseUnits ${d.amountTailBaseUnits}), not a rounding`);
+if (d.paymentReference) {
+  say(`  paymentReference (${d.paymentReference.method}): ${d.paymentReference.value}`);
+  say(d.paymentReference.calldata
+    ? `  an agent that pays itself sends paymentReference.calldata to tokenAddress ${d.tokenAddress}; the owner's wallet link (EIP-681) cannot carry it, so that transfer counts by its exact amount 15 seconds or more after the draft was created`
+    : `  the Solana Pay link and QR carry the reference; wallets add it by themselves`);
+}
 say(`  price locked until ${d.lockedUntil}; draft expires ${d.expiresAt}`);
 say(`  pays to:   ${chunk(d.receiverAddress).join(" ")}`);
 say(`  check:     ${first.addressCheck.match ? (first.approvedInSend21 ? "MATCH, the draft pays the helper's pre-approved address (verified in send21)" : "MATCH, the draft pays the helper address you saved (not in the send21 address book)") : "MISMATCH, do not pay"}`);

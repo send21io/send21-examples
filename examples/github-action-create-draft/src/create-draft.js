@@ -51,7 +51,15 @@ export function statusComment({ draft, status, repository }) {
   } else if (draft.amountSats !== undefined) {
     lines.push(`- Amount (base units): ${draft.amountSats} ${draft.currency ?? ""}`.trim());
   }
+  if (draft.amountSats !== undefined && draft.fiatCurrency) {
+    lines.push(`- Pay exactly: ${draft.amountSats} base units${draft.amountTailBaseUnits ? ` (includes a random tail of ${draft.amountTailBaseUnits}; pay the amount shown, never a rounded amount)` : ""}`);
+  }
   lines.push(`- To: \`${draft.receiverAddress}\` on ${draft.network} (${draft.currency})`);
+  if (draft.tokenAddress) lines.push(`- Token contract: \`${draft.tokenAddress}\``);
+  if (draft.paymentReference?.value) {
+    lines.push(`- Payment reference (${draft.paymentReference.method}): \`${draft.paymentReference.value}\`. A transfer that carries it is matched at once; one without it counts by its exact amount if it lands 15 seconds or more after the draft was created.`);
+    if (draft.paymentReference.calldata) lines.push(`- A wallet or agent that builds the EVM transfer itself sends this as the transaction data to the token contract: \`${draft.paymentReference.calldata}\``);
+  }
   if (draft.paymentUri) lines.push(`- Wallet link: ${draft.paymentUri}`);
   if (draft.expiresAt) lines.push(`- Expires: ${draft.expiresAt}`);
   if (status?.confirmedAt) lines.push(`- Confirmed at: ${status.confirmedAt}`);
@@ -83,6 +91,7 @@ async function send21(method, path, { apiKey, body, idempotencyKey }) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
+  if (res.status === 429) throw new Error("send21 API 429: try later. send21 limits requests (300 a minute per key) and payments (at most 100 an hour to one receiving address outside Bitcoin). Nothing was created. Run the workflow again later.");
   if (!res.ok) throw new Error(`send21 API ${res.status}: ${text}`);
   return text ? JSON.parse(text) : {};
 }

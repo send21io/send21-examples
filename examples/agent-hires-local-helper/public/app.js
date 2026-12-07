@@ -103,7 +103,7 @@ function renderReview() {
   const d = review.draft;
   const isPaid = phase === "paid";
   const match = review.addressCheck.match;
-  const assetAmount = (d.amountBaseUnits / 1e6).toFixed(2);
+  const assetAmount = (d.amountBaseUnits / 1e6).toFixed(6); // every digit: outside Bitcoin the amount ends in a small random tail
   app.innerHTML = `
     <section class="fade-in">
       <p class="eyebrow">${isPaid ? "Done" : "Owner review"} · ${esc(task.title)}</p>
@@ -121,7 +121,7 @@ function renderReview() {
             <div class="meta">Pay ${esc(helper.label.toLowerCase())}</div>
             <div class="amount">${esc(money(d.fiatAmount, d.fiatCurrency))}<small>${esc(assetAmount)} ${esc(d.currency.toUpperCase())} on ${esc(d.network)} · ${esc(task.title)}</small></div>
             ${isPaid ? "" : `<div class="actions" style="margin-top:20px"><a class="btn btn-primary" href="${esc(d.paymentUri)}">${ICON.wallet} Open the payment to sign in your wallet</a></div>
-            <p class="fine" style="margin-top:12px">Or scan the QR code with your phone wallet. send21 never signs.</p>`}
+            <p class="fine" style="margin-top:12px">Or scan the QR code with your phone wallet. Pay the amount shown, with every digit, not a rounded amount. send21 never signs.</p>`}
           </div>
         </div>
         <div class="addr-label"><h2 style="margin:0">Pays to</h2><span>${match ? (approved() ? "Matches pre-approved address" : "Matches your saved address") : "Does not match"}</span></div>
