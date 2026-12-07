@@ -27,6 +27,12 @@ Activepieces docs: [Community (Public NPM)](https://www.activepieces.com/docs/bu
 | Get Draft | `GET /api/v1/drafts/{id}` |
 | Get Draft Status | `GET /api/v1/drafts/{id}/status` |
 
+Outside Bitcoin send21 adds a small random tail to every amount (under one cent for stablecoins: 50 USDC becomes for example 50.004317 USDC). **Create Draft** and **Get Draft** return `amountSats` (with the tail) and `amountTailBaseUnits` (0 on Bitcoin). Tell the payer to pay the amount shown on the pay page, never a rounded amount. Why: https://send21.io/docs/currencies#why-odd-amount
+
+On Solana, and for USDC, USDT and EURC on Ethereum, Base, Arbitrum and Polygon, the draft also has `paymentReference` (`value`, `method`, `calldata` on EVM chains, `note`). A payer or agent that pays the draft itself sends `amountSats` exactly, with `paymentReference.calldata` as the transaction data to `tokenAddress` on EVM chains, or the reference added to the transfer on Solana, signed and sent from its own wallet. A transfer without the reference counts by its exact amount only if it lands 15 seconds or more after the payment was created.
+
+A 429 is "try later": 300 requests per minute per key, and at most 100 payments an hour to one receiving address outside Bitcoin. The action fails with a "429 try later" error; add a delay or a retry with a wait in the flow, and do not retry at once.
+
 Create calls send an `Idempotency-Key` header. A payment request output includes `payLink` (`https://send21.io` plus `payPath`). `expiryHours` is 1 to 720 (default 24) and never moves after create.
 
 ## Trigger
@@ -35,7 +41,7 @@ Create calls send an `Idempotency-Key` header. A payment request output includes
 
 send21 retries a delivery that does not get a 2xx, or that gets no answer within 15 seconds, and reuses the same `X-Send21-Delivery` id on those retries (up to 8 attempts). The trigger remembers the last 200 delivery ids and runs once per id.
 
-`draft.amount_mismatch` is not a payment: a transfer within 10% of the billed amount waits until you accept or decline it. The money is already in the receiving wallet. With a shortfall policy, small shortfalls can be accepted automatically; overpayments always wait for a person.
+`draft.amount_mismatch` is not a payment: a transfer within 10% of the billed amount waits until you decide. On a draft with a `paymentReference`, a different amount that does not carry the reference cannot be accepted: `POST /api/v1/drafts/{id}/accept-received` answers 409 and `amountMismatch.acceptBlocked` (read it with **Get Draft**) says why. Decline it instead (`POST /api/v1/drafts/{id}/reject-received`). A short payment cannot always be accepted with one click. The money is already in the receiving wallet. With a shortfall policy, small shortfalls are accepted automatically, on a draft with a reference only when the transfer carries it; overpayments always wait for a person.
 
 ## Local build
 

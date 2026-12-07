@@ -7,7 +7,8 @@ export const getDraft = createAction({
   auth: send21Auth,
   name: 'get_draft',
   displayName: 'Get Draft',
-  description: 'Read a draft, including amounts, fee, quote and core hash (GET /drafts/{id}).',
+  description:
+    'Read a draft, including amounts (amountSats with its tail, amountTailBaseUnits), paymentReference, fee, quote, core hash and amountMismatch.acceptBlocked (GET /drafts/{id}).',
   props: {
     draftId: Property.ShortText({
       displayName: 'Draft ID',

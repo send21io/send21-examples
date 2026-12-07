@@ -10,7 +10,10 @@ function apiKey(raw: string): string {
   return raw.replace(/^Bearer\s+/i, '').trim();
 }
 
-function mapError(error: unknown): Error {
+export const TRY_LATER =
+  'send21 answered 429: it is limiting how fast requests or payments are made (300 requests a minute per key; at most 100 payments an hour to one receiving address outside Bitcoin). Nothing was created. Try again later; do not retry at once.';
+
+export function mapError(error: unknown): Error {
   if (!(error instanceof HttpError)) {
     return error instanceof Error ? error : new Error(String(error));
   }
@@ -21,6 +24,9 @@ function mapError(error: unknown): Error {
     return new Error(
       '422 address_not_approved: this receiving address is not approved in the send21 account, so nothing was created. Approve it in send21 (signed in, with a passkey or authenticator code), then retry.'
     );
+  }
+  if (status === 429) {
+    return new Error(`429 try later: ${TRY_LATER}`);
   }
   if (status === 402) {
     return new Error(

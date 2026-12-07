@@ -9,7 +9,7 @@ export const createDraft = createAction({
   name: 'create_draft',
   displayName: 'Create Draft',
   description:
-    'Prepare a payment (POST /drafts). No funds move until a person signs and sends from their own wallet.',
+    'Prepare a payment (POST /drafts). No funds move until a person signs and sends from their own wallet. The output has amountSats, amountTailBaseUnits and, on Solana and EVM tokens, paymentReference: pay the amount shown.',
   props: {
     receiverAddress: Property.ShortText({
       displayName: 'Receiver Address',
@@ -56,7 +56,7 @@ export const createDraft = createAction({
     amountSats: Property.Number({
       displayName: 'Amount (Base Units)',
       description:
-        'Sent as amountSats. 8 decimals for BTC (sats), 6 for USDC, USDT and EURC, 9 for SOL and ETH (ETH in gwei).',
+        'Sent as amountSats. 8 decimals for BTC (sats), 6 for USDC, USDT and EURC, 9 for SOL and ETH (ETH in gwei). Outside Bitcoin the draft comes back with a small random tail added (amountTailBaseUnits, included in amountSats), and Solana and EVM token drafts have a paymentReference. The payer pays the returned amountSats exactly, never a rounded amount.',
       required: false,
     }),
     idempotencyKey: Property.ShortText({
