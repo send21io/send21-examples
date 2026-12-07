@@ -1,7 +1,7 @@
 // send21 tools for the Vercel AI SDK.
 // send21 prepares payment instructions. It never holds keys or funds, never signs
 // and never broadcasts. A key with the drafts:write scope can create a pay link but
-// cannot move money: the payer opens the link and signs in their own wallet.
+// cannot move money: the payer opens the link and signs and sends it from their own wallet.
 import { tool } from "ai";
 import { z } from "zod";
 
@@ -36,6 +36,18 @@ export function explainSend21Error(text: string): string | null {
   return null;
 }
 
+/** send21 answered 429: a rate limit (300 requests a minute per key, or at most 100 payments an hour to
+ *  one receiving address outside Bitcoin). It means "try later", not an error to retry at once. */
+export class Send21TryLaterError extends Error {
+  constructor(public retryAfterSeconds?: number) {
+    super(
+      "429: send21 is limiting how fast requests or payments are made (300 requests a minute per key; at most 100 payments an hour to one receiving address outside Bitcoin). Nothing was created. Try again later; do not retry at once." +
+        (retryAfterSeconds ? ` Retry-After: ${retryAfterSeconds} seconds.` : ""),
+    );
+    this.name = "Send21TryLaterError";
+  }
+}
+
 export function checkOption(o: PayOption): string | null {
   const nets = SUPPORTED[o.currency];
   if (!nets) return `Unsupported currency ${o.currency}`;
@@ -63,13 +75,17 @@ export function send21Tools(opts: Send21Options = {}) {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
     });
     const text = await res.text();
+    if (res.status === 429) {
+      const ra = Number(res.headers.get("Retry-After"));
+      throw new Send21TryLaterError(Number.isFinite(ra) && ra > 0 ? ra : undefined);
+    }
     if (!res.ok) throw new Error(explainSend21Error(text) ?? `send21 ${res.status}: ${text.slice(0, 500)}`);
     return JSON.parse(text);
   }
 
   const createPayLink = tool({
     description:
-      "Create a send21 pay link so a human can pay. You are the RECEIVER. Returns a link; the payer picks a currency, scans one QR and signs in their own wallet. This tool cannot move funds.",
+      "Create a send21 pay link so a human can pay. You are the RECEIVER. Returns a link; the payer picks a currency, scans one QR and signs and sends it from their own wallet. Tell the payer to pay the amount shown on the pay page, never a rounded amount. This tool cannot move funds. A 429 means try later.",
     inputSchema: z.object({
       fiatAmount: z.number().positive(),
       fiatCurrency: z.string().length(3).describe("ISO 4217, e.g. EUR, USD, SEK"),
@@ -104,17 +120,41 @@ export function send21Tools(opts: Send21Options = {}) {
         payLink: new URL(pr.payPath, baseUrl).toString(),
         status: pr.status,
         expiresAt: pr.expiresAt,
-        note: "Send this link to the payer. They sign in their own wallet; nothing moves until they do.",
+        note: "Send this link to the payer. They sign and send it from their own wallet; nothing moves until they do. Tell them to pay the amount shown on the pay page, never a rounded amount.",
       };
     },
   });
 
   const getPayLinkStatus = tool({
-    description: "Get the status of a send21 pay link (Open, Completed, Cancelled, Expired) and any unusual-payment notes.",
+    description:
+      "Get the status of a send21 pay link (Open, Completed, Cancelled, Expired) and any unusual-payment notes. If a transfer with a different amount arrived, `amountMismatch` says what and why: show `acceptBlocked` to the owner and offer to decline it (reject-received). Never say it can always be accepted with one click.",
     inputSchema: z.object({ paymentRequestId: z.string().uuid() }),
     execute: async ({ paymentRequestId }) => {
       const pr = await call(`/api/v1/payment-requests/${encodeURIComponent(paymentRequestId)}`);
-      return { status: pr.status, draftStatus: pr.draftStatus, expiresAt: pr.expiresAt, changeNotes: pr.changeNotes ?? [] };
+      const mm = pr.amountMismatch;
+      return {
+        status: pr.status,
+        draftStatus: pr.draftStatus,
+        activeDraftId: pr.activeDraftId ?? null,
+        expiresAt: pr.expiresAt,
+        changeNotes: pr.changeNotes ?? [],
+        // A different amount arrived. On a draft with a paymentReference it can only be accepted if the
+        // transfer carried the reference: acceptBlocked says why, and accept-received answers 409.
+        ...(mm
+          ? {
+              amountMismatch: {
+                reviewState: mm.reviewState ?? null,
+                expectedBaseUnits: mm.expectedBaseUnits ?? null,
+                receivedBaseUnits: mm.receivedBaseUnits ?? null,
+                carriesReference: mm.carriesReference ?? null,
+                acceptBlocked: mm.acceptBlocked ?? null,
+                nextStep: mm.acceptBlocked
+                  ? `The owner can only decline it (reject-received): ${mm.acceptBlocked}`
+                  : "The owner decides: accept or decline. Do not decide for them.",
+              },
+            }
+          : {}),
+      };
     },
   });
 

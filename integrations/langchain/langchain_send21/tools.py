@@ -33,6 +33,18 @@ def explain_send21_error(text: str) -> Optional[str]:
     return next((msg for code, msg in SEND21_ERRORS.items() if code in text), None)
 
 
+class Send21TryLater(RuntimeError):
+    """send21 answered 429: a rate limit (300 requests a minute per key, or at most 100 payments an
+    hour to one receiving address outside Bitcoin). It is "try later", not an error to retry at once."""
+
+
+TRY_LATER = (
+    "429: send21 is limiting how fast requests or payments are made (300 requests a minute per key; "
+    "at most 100 payments an hour to one receiving address outside Bitcoin). Nothing was created. "
+    "Try again later; do not retry at once."
+)
+
+
 class PayOption(BaseModel):
     currency: Literal["Btc", "Usdc", "Usdt", "Eurc", "Sol", "Eth"]
     network: Literal["Mainnet", "Solana", "Ethereum", "Base", "Arbitrum", "Polygon"]
@@ -60,6 +72,9 @@ class Send21Client:
     def _req(self, method: str, path: str, **kw: Any) -> dict:
         headers = {"Authorization": f"Bearer {self.api_key}", **kw.pop("headers", {})}
         r = self.http.request(method, self.base_url + path, headers=headers, **kw)
+        if r.status_code == 429:
+            retry_after = r.headers.get("Retry-After")
+            raise Send21TryLater(TRY_LATER + (f" Retry-After: {retry_after} seconds." if retry_after else ""))
         if r.status_code >= 400:
             raise RuntimeError(explain_send21_error(r.text) or f"send21 {r.status_code}: {r.text[:500]}")
         return r.json()
@@ -84,7 +99,8 @@ class Send21CreatePayLinkTool(BaseTool):
     name: str = "send21_create_pay_link"
     description: str = (
         "Create a send21 pay link so a human can pay you. Returns a link; the payer picks a currency, "
-        "scans one QR and signs in their own wallet. This tool cannot move funds."
+        "scans one QR and signs and sends it from their own wallet. Tell the payer to pay the amount shown "
+        "on the pay page, never a rounded amount. This tool cannot move funds. A 429 means try later."
     )
     args_schema: type[BaseModel] = CreatePayLinkInput
     receive_options: list[PayOption]
@@ -121,7 +137,11 @@ class StatusInput(BaseModel):
 
 class Send21GetPayLinkStatusTool(BaseTool):
     name: str = "send21_get_pay_link_status"
-    description: str = "Get the status of a send21 pay link (Open, Completed, Cancelled, Expired)."
+    description: str = (
+        "Get the status of a send21 pay link (Open, Completed, Cancelled, Expired). If a transfer with a "
+        "different amount arrived, `amount_mismatch` says what and why; show `accept_blocked` to the owner "
+        "and offer to decline it (reject-received); do not say it can always be accepted with one click."
+    )
     args_schema: type[BaseModel] = StatusInput
     _client: Send21Client = PrivateAttr()
 
@@ -131,8 +151,24 @@ class Send21GetPayLinkStatusTool(BaseTool):
 
     def _run(self, payment_request_id: str, **_: Any) -> dict:
         pr = self._client.get_payment_request(payment_request_id)
-        return {"status": pr.get("status"), "draft_status": pr.get("draftStatus"),
-                "expires_at": pr.get("expiresAt"), "change_notes": pr.get("changeNotes") or []}
+        out = {"status": pr.get("status"), "draft_status": pr.get("draftStatus"),
+               "active_draft_id": pr.get("activeDraftId"),
+               "expires_at": pr.get("expiresAt"), "change_notes": pr.get("changeNotes") or []}
+        mm = pr.get("amountMismatch")
+        if mm:
+            # A different amount arrived. On a draft with a paymentReference it can only be accepted
+            # if the transfer carried the reference (acceptBlocked says why; accept-received answers 409).
+            out["amount_mismatch"] = {
+                "review_state": mm.get("reviewState"),
+                "expected_base_units": mm.get("expectedBaseUnits"),
+                "received_base_units": mm.get("receivedBaseUnits"),
+                "carries_reference": mm.get("carriesReference"),
+                "accept_blocked": mm.get("acceptBlocked"),
+                "next_step": ("The owner can only decline it (reject-received): " + str(mm["acceptBlocked"])
+                              if mm.get("acceptBlocked") else
+                              "The owner decides: accept or decline. Do not decide for them."),
+            }
+        return out
 
 
 class Send21Toolkit(BaseToolkit):

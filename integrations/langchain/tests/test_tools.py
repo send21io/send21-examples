@@ -3,7 +3,8 @@ import json
 import httpx
 import pytest
 
-from langchain_send21 import PayOption, Send21Client, Send21CreatePayLinkTool
+from langchain_send21 import (PayOption, Send21Client, Send21CreatePayLinkTool,
+                              Send21GetPayLinkStatusTool, Send21TryLater)
 
 
 def make_client(seen):
@@ -55,3 +56,33 @@ def test_lightning_only_on_mainnet():
     Send21CreatePayLinkTool(make_client([]), [PayOption(currency="Btc", network="Mainnet", address="a@b.com", method="Lightning")])
     with pytest.raises(ValueError):
         Send21CreatePayLinkTool(make_client([]), [PayOption(currency="Btc", network="Solana", address="x", method="Lightning")])
+
+
+def test_429_is_try_later():
+    client = Send21Client("s21_test", http=httpx.Client(transport=httpx.MockTransport(
+        lambda req: httpx.Response(429, headers={"Retry-After": "60"}, json={"title": "Too Many Requests"}))))
+    tool = Send21CreatePayLinkTool(client, [PayOption(currency="Usdc", network="Base", address="0xOWN")])
+    with pytest.raises(Send21TryLater, match="Try again later.*Retry-After: 60"):
+        tool.invoke({"fiat_amount": 25, "fiat_currency": "eur"})
+
+
+def status_tool(payload):
+    client = Send21Client("s21_test", http=httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, json=payload))))
+    return Send21GetPayLinkStatusTool(client)
+
+
+def test_status_shows_accept_blocked():
+    out = status_tool({
+        "status": "Open", "draftStatus": "AwaitingPayment", "activeDraftId": "d1",
+        "amountMismatch": {"reviewState": "pending", "expectedBaseUnits": 50004317, "receivedBaseUnits": 50000000,
+                           "carriesReference": False,
+                           "acceptBlocked": "A different amount without the payment reference cannot be accepted."},
+    }).invoke({"payment_request_id": "abc"})
+    mm = out["amount_mismatch"]
+    assert out["active_draft_id"] == "d1" and mm["carries_reference"] is False
+    assert mm["accept_blocked"].startswith("A different amount") and "only decline" in mm["next_step"]
+
+
+def test_status_without_mismatch_has_no_mismatch_block():
+    out = status_tool({"status": "Open", "draftStatus": "AwaitingPayment"}).invoke({"payment_request_id": "abc"})
+    assert "amount_mismatch" not in out
