@@ -9,7 +9,7 @@ export const createPaymentRequest = createAction({
   name: 'create_payment_request',
   displayName: 'Create Payment Request',
   description:
-    'Create a fiat-priced pay link (POST /payment-requests). The payer opens the link and signs and sends from their own wallet.',
+    'Create a fiat-priced pay link (POST /payment-requests). The payer opens the link, then signs and sends from their own wallet.',
   props: {
     fiatCurrency: Property.ShortText({
       displayName: 'Fiat Currency',

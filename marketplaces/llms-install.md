@@ -47,4 +47,4 @@ If the client only supports stdio servers, use mcp-remote:
 
 4. Verify: call `get_fee_schedule`. It should return the tiered fee table.
 
-Never ask for wallet seeds or private keys. send21 does not use them: the payer signs in their own wallet.
+Never ask for wallet seeds or private keys. send21 does not use them: the payer signs and sends it from their own wallet.

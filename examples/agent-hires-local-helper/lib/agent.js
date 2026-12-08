@@ -14,7 +14,7 @@
 // separate output (for batching wallets). POST /drafts with singleOutput: true makes one
 // QR payment any wallet can pay, with the fee billed to the account.
 //
-// The owner opens the payment in their own wallet and signs. No key can move funds.
+// The owner opens the payment in their own wallet, then signs and sends it from there. No key can move funds.
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { compareAddresses } from "./address.js";

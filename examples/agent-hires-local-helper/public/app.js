@@ -42,7 +42,7 @@ function renderTask() {
     <section class="fade-in">
       <p class="eyebrow">Your agent · helper task</p>
       <h1>A helper you trust is on it</h1>
-      <p class="lede">Your agent asked your local helper for a quick check. When the task is done, the agent drafts the payment and you sign it in your own wallet.</p>
+      <p class="lede">Your agent asked your local helper for a quick check. When the task is done, the agent drafts the payment, then you sign and send it from your own wallet.</p>
       <article class="card" aria-labelledby="task-title">
         <div class="card-head" style="margin-bottom:18px">
           <div class="avatar" aria-hidden="true">${ICON.camera}</div>
@@ -108,7 +108,7 @@ function renderReview() {
     <section class="fade-in">
       <p class="eyebrow">${isPaid ? "Done" : "Owner review"} · ${esc(task.title)}</p>
       <h1>${isPaid ? "Paid" : "Review and sign"}</h1>
-      <p class="lede">${isPaid ? `${esc(helper.label)} has been paid for the task.` : "Your agent drafted this payment. Check it, then open it in your own wallet and sign."}</p>
+      <p class="lede">${isPaid ? `${esc(helper.label)} has been paid for the task.` : "Your agent drafted this payment. Check it, then sign and send it from your own wallet."}</p>
       ${match
         ? `<div class="banner ok" role="status"><span class="icon">${ICON.check}</span><div><strong>${approved() ? "Pays your helper's pre-approved address" : "Matches the helper address you saved"}</strong><p>All ${helper.address.length} characters match ${approved() ? "the address you approved in send21" : "the address you saved"}.</p></div></div>`
         : `<div class="banner bad" role="alert"><span class="icon">${ICON.stop}</span><div><strong>Stop. This draft does not pay your helper's address.</strong><p>Do not sign. Check the helper record first.</p></div></div>`}
@@ -120,7 +120,7 @@ function renderReview() {
           <div>
             <div class="meta">Pay ${esc(helper.label.toLowerCase())}</div>
             <div class="amount">${esc(money(d.fiatAmount, d.fiatCurrency))}<small>${esc(assetAmount)} ${esc(d.currency.toUpperCase())} on ${esc(d.network)} · ${esc(task.title)}</small></div>
-            ${isPaid ? "" : `<div class="actions" style="margin-top:20px"><a class="btn btn-primary" href="${esc(d.paymentUri)}">${ICON.wallet} Open the payment to sign in your wallet</a></div>
+            ${isPaid ? "" : `<div class="actions" style="margin-top:20px"><a class="btn btn-primary" href="${esc(d.paymentUri)}">${ICON.wallet} Open the payment to sign and send it from your own wallet</a></div>
             <p class="fine" style="margin-top:12px">Or scan the QR code with your phone wallet. Pay the amount shown, with every digit, not a rounded amount. send21 never signs.</p>`}
           </div>
         </div>

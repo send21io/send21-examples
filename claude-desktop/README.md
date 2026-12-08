@@ -1,6 +1,6 @@
 # send21 in Claude Desktop
 
-Connect Claude Desktop to the send21 MCP server (`https://send21.io/mcp`, Streamable HTTP) so Claude can create pay links. send21 prepares payment instructions: the payer opens the link and signs in their own wallet. send21 never holds keys or funds, never signs and never broadcasts.
+Connect Claude Desktop to the send21 MCP server (`https://send21.io/mcp`, Streamable HTTP) so Claude can create pay links. send21 prepares payment instructions: the payer opens the link, then signs and sends it from their own wallet. send21 never holds keys or funds, never signs and never broadcasts.
 
 Claude Desktop starts local MCP servers from `claude_desktop_config.json`, so this config uses the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge to reach the remote server. You need Node.js (for `npx`).
 
@@ -28,7 +28,7 @@ Auth: API key or OAuth sign-in. To sign in instead of using a key, add `https://
 
 Replace `s21_your_key_here` with your key and restart Claude Desktop. The header is passed through an environment variable because `mcp-remote` splits arguments on spaces.
 
-**3. Ask for a pay link.** Paste the [sample prompt](sample-prompt.md) with your own receiving addresses. Claude calls `create_payment_request` and returns a `payPath`; the pay link is `https://send21.io` + `payPath`, for example `https://send21.io/pay/<token>`. Open it: the payer picks a currency (the exchange rate locks then), scans one QR code and signs in their own wallet. Funds go straight from the payer's wallet to your address.
+**3. Ask for a pay link.** Paste the [sample prompt](sample-prompt.md) with your own receiving addresses. Claude calls `create_payment_request` and returns a `payPath`; the pay link is `https://send21.io` + `payPath`, for example `https://send21.io/pay/<token>`. Open it: the payer picks a currency (the exchange rate locks then), scans one QR code, then signs and sends it from their own wallet. Funds go straight from the payer's wallet to your address.
 
 New send21 accounts only accept receiving addresses the owner approved. Approve yours in send21 first, or let the agent propose them (`propose_receiving_address`) and approve them signed in, with a passkey or authenticator code; see the [agent flow](../README.md#agent-flow-approved-addresses). A 422 `address_not_approved` means an address still needs approval; nothing was created.
 

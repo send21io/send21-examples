@@ -1,6 +1,6 @@
 # mcp-payment-request
 
-Creates a send21 payment request (pay link) through the MCP server at https://send21.io/mcp and prints the link. The agent prepares the request. The payer signs in their own wallet.
+Creates a send21 payment request (pay link) through the MCP server at https://send21.io/mcp and prints the link. The agent prepares the request. The payer signs and sends it from their own wallet.
 
 ```sh
 npm install

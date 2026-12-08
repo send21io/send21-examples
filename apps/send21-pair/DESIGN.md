@@ -1,10 +1,10 @@
 # send21 pair: design notes
 
-TESTNET prototype. Two people connect with a link or a QR code, then ask each other for money and pay each other. send21 prepares the payment draft to the receiver's own address, the payer signs in their own wallet. send21 never holds keys or funds, never signs and never broadcasts, and neither does this app.
+TESTNET prototype. Two people connect with a link or a QR code, then ask each other for money and pay each other. send21 prepares the payment draft to the receiver's own address, the payer signs and sends it from their own wallet. send21 never holds keys or funds, never signs and never broadcasts, and neither does this app.
 
 ## 1. Who would use this, and for what
 
-Ranked by how much the send21 model (a prepared draft, priced in local fiat, signed in the payer's own wallet, no custody) actually helps compared with what people use today.
+Ranked by how much the send21 model (a prepared draft, priced in local fiat, signed and sent from the payer's own wallet, no custody) actually helps compared with what people use today.
 
 | # | Use case | How much send21 helps | Why | In the prototype |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Aimed at people around 18 to 30 who use Revolut, Cash App, Vipps or Swish, with 
 - **iOS web push** needs iOS 16.4+ and the PWA added to the Home Screen (Share, Add to Home Screen). In a normal Safari tab there is no push; the app says so and offers the link instead. Android Chrome and desktop browsers work in a tab.
 - **Testnets.** send21's account API keys use the live networks only: the scoped test key was refused for Testnet4 and Solana Devnet with `400 "Payments on … are not offered on this server."`. Test networks on send21.io are reserved for the public demo (`POST /api/v1/demo/drafts`), which takes only a network and currency: send21 picks a small fixed amount (about 0.10 USD) and its own demo receive wallet. So the prototype has three modes:
   - `mock` (default): everything simulated locally, the receiver's own testnet address, signed fake webhooks through the real verification path.
-  - `demo`: real testnet drafts from the public send21 demo API. You sign a real testnet payment from your own wallet, but the amount is send21's fixed demo amount and the receiver is send21's demo wallet, not your friend's. Status is polled (the demo has no webhooks).
+  - `demo`: real testnet drafts from the public send21 demo API. You sign and send a real testnet payment from your own wallet, but the amount is send21's fixed demo amount and the receiver is send21's demo wallet, not your friend's. Status is polled (the demo has no webhooks).
   - `api`: the real integration (scoped key, `POST /api/v1/drafts` to the receiver's own address, signed webhooks). This uses **live networks**, so it refuses to start unless you set `PAIR_ALLOW_LIVE=1`. Not part of the testnet prototype; it's there so the code path is real and tested.
 - **What needs a native app later**: notification actions that open the wallet in one tap are still impossible, but a native app can offer an in-app camera scanner everywhere, background status without push quirks, richer notification actions ("Remind"), a contact picker, and the iOS share extension. Wallet-side integration (WalletConnect or a wallet's own SDK) would let the app hand the draft to a wallet that's already connected instead of relying on URI schemes.
 

@@ -1,6 +1,6 @@
 # Agent hires a local helper
 
-You run your own agent. It asks a local helper you already know and trust for a small physical task, for example a photo check of a delivery. When the task is reported done, the agent asks [send21](https://send21.io/) for a payment draft to the helper's saved receiving address. You review it and sign in your own wallet.
+You run your own agent. It asks a local helper you already know and trust for a small physical task, for example a photo check of a delivery. When the task is reported done, the agent asks [send21](https://send21.io/) for a payment draft to the helper's saved receiving address. You review it, then sign and send it from your own wallet.
 
 **send21 drafts the payment and a human signs it, nothing more.** There is no escrow, no dispute handling and no check of the work itself. This is a self-built setup for paying your own trusted helpers; it does not find helpers for you.
 
@@ -10,7 +10,7 @@ send21: crypto pay links and API for people and AI agents. The agent's key can c
 
 | 1. Task card | 2. Owner review | 3. Paid |
 |---|---|---|
-| The task, where, the agreed amount, and the helper's receiving address in groups of four. One button: **Task done**. | **Matches the helper address you saved** (or **Pays your helper's pre-approved address** when it is an owner-verified entry in your send21 address book), the amount, a QR code, the full address, what the agent did, and one button: **Open the payment to sign in your wallet**. | After the signed `draft.confirmed` webhook (or the draft status turning `Confirmed`). |
+| The task, where, the agreed amount, and the helper's receiving address in groups of four. One button: **Task done**. | **Matches the helper address you saved** (or **Pays your helper's pre-approved address** when it is an owner-verified entry in your send21 address book), the amount, a QR code, the full address, what the agent did, and one button: **Open the payment to sign and send it from your own wallet**. | After the signed `draft.confirmed` webhook (or the draft status turning `Confirmed`). |
 
 The steps read *Draft created → Waiting for your signature → Paid*.
 
@@ -18,7 +18,7 @@ The steps read *Draft created → Waiting for your signature → Paid*.
 
 ## Why a draft, not a pay link
 
-send21 has two building blocks. A **pay link** (payment request) asks to get paid, and send21 says: "Pay links need the owner's own approved receiving addresses; drafts may pay any approved address." A **draft** prepares a payment to someone else, which the sender signs in their own wallet. The helper's address is not the owner's own, so paying it is a draft. That also works on default accounts, where the receiving-address policy is `ApprovedOnly`.
+send21 has two building blocks. A **pay link** (payment request) asks to get paid, and send21 says: "Pay links need the owner's own approved receiving addresses; drafts may pay any approved address." A **draft** prepares a payment to someone else, which the sender signs and sends from their own wallet. The helper's address is not the owner's own, so paying it is a draft. That also works on default accounts, where the receiving-address policy is `ApprovedOnly`.
 
 ## How it works
 
@@ -27,7 +27,7 @@ The agent (here `lib/agent.js`, run by the server or by `npm run agent`) uses a 
 1. `get_account_status` (MCP, `https://send21.io/mcp`): reads the account's receiving-address policy.
 2. `list_address_book` (MCP): checks whether the helper's address is one you approved in send21. On `ApprovedOnly` accounts, if it is not, the agent stops, tells you and creates nothing. The agent cannot approve addresses; you do that in the send21 app with a passkey or an authenticator code.
 3. `POST /api/v1/drafts` (REST): the helper's address, asset and network from `helper.json`, the price in your currency (`fiatCurrency`, `fiatAmount`), `paymentMethod: "MultiOutput"` and `singleOutput: true`, so it is one QR payment any wallet can pay, with the send21 fee billed to your account. The MCP `create_draft` tool works too, but it makes a draft with the fee as a separate output, meant for batching wallets, so this example uses REST for this one call.
-4. You open the payment (`paymentUri`, Solana Pay or EIP-681) or scan its QR code, check the address in your own wallet and sign.
+4. You open the payment (`paymentUri`, Solana Pay or EIP-681) or scan its QR code, check the address in your own wallet, then sign and send it from your own wallet.
 5. The UI polls `get_draft_status` (MCP). Optional: a webhook endpoint (`POST /api/v1/webhooks`, scope `webhooks:manage`) receives `draft.confirmed`. The server checks `X-Send21-Signature-V2`, refuses deliveries older than 5 minutes, ignores a delivery id it already handled (retries reuse `X-Send21-Delivery`), and marks the task paid only if `draftId`, asset (`sentCurrency`), `network` and billed amount (`amountSats`) match the draft.
 
 ### Retries: one draft per task

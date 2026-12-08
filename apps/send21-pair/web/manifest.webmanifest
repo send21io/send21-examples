@@ -1,7 +1,7 @@
 {
   "name": "send21 pair (testnet)",
   "short_name": "send21 pair",
-  "description": "Ask friends for money and pay them back. You sign in your own wallet. Testnet prototype.",
+  "description": "Ask friends for money and pay them back. You sign and send it from your own wallet. Testnet prototype.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

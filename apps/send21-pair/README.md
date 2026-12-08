@@ -4,7 +4,7 @@
 
 > **TESTNET ONLY.** Test money, test networks, nothing here has value. A prototype, not a product.
 
-Two people connect by scanning each other's QR code or opening a link. After that they can ask each other for money and pay each other back, anywhere in the world, in their own currency. Each payment is a send21 draft to the **receiver's own wallet address**. The payer taps the notification, taps **Open wallet**, checks and signs in their own wallet. send21 never holds keys or funds, never signs and never broadcasts, and neither does this app.
+Two people connect by scanning each other's QR code or opening a link. After that they can ask each other for money and pay each other back, anywhere in the world, in their own currency. Each payment is a send21 draft to the **receiver's own wallet address**. The payer taps the notification, taps **Open wallet**, checks it, then signs and sends it from their own wallet. send21 never holds keys or funds, never signs and never broadcasts, and neither does this app.
 
 ![Add a contact, request, pay, paid, split a bill, a QR anyone can pay](screenshots/overview.png)
 
@@ -86,7 +86,7 @@ Two users in one browser: open `http://localhost:8787/?as=alex` and `http://loca
 | `PAIR_MODE` | What happens | Needs |
 |---|---|---|
 | `mock` (default) | Drafts simulated locally to the receiver's own testnet address, links in exactly send21's format, *Simulate payment* button. | Nothing |
-| `demo` | Real **testnet** drafts from the public send21 demo API (`POST /api/v1/demo/drafts`, polled with `GET /api/v1/demo/drafts/{id}`). You sign a real Solana Devnet, Base Sepolia, Sepolia or Testnet4 payment in your own wallet. The demo API takes only a network and a currency, so **send21 sets a fixed test amount (about 0.10 USD) and the money goes to send21's demo wallet, not to your friend.** | Internet, test coins ([faucet.solana.com](https://faucet.solana.com), [faucet.circle.com](https://faucet.circle.com)) |
+| `demo` | Real **testnet** drafts from the public send21 demo API (`POST /api/v1/demo/drafts`, polled with `GET /api/v1/demo/drafts/{id}`). You sign and send a real Solana Devnet, Base Sepolia, Sepolia or Testnet4 payment from your own wallet. The demo API takes only a network and a currency, so **send21 sets a fixed test amount (about 0.10 USD) and the money goes to send21's demo wallet, not to your friend.** | Internet, test coins ([faucet.solana.com](https://faucet.solana.com), [faucet.circle.com](https://faucet.circle.com)) |
 | `api` | The real integration: scoped key, `POST /api/v1/drafts` to the receiver's own address, `POST /api/v1/payment-requests` (with `orderId`, `reuseOpenForOrder`) for open QR links, signed webhooks. **send21 accounts and API keys use live networks only** (a key gets `400 "Payments on Solana Devnet are not offered on this server."`), so this mode refuses to start unless `PAIR_ALLOW_LIVE=1`. New send21 accounts only accept addresses the owner approved, so each receiver's address must be approved in the account first (422 `address_not_approved` otherwise). Not part of the testnet prototype. | `SEND21_API_KEY`, `SEND21_WEBHOOK_SECRET`, a public HTTPS URL |
 
 ### Environment variables

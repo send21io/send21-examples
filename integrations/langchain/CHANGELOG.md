@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
 
+- README and package description: the payer signs and sends it from their own wallet.
 - A 429 from send21 raises `Send21TryLater` ("try later", with `Retry-After` when sent) instead of a generic error.
 - `send21_get_pay_link_status` returns `active_draft_id` and, when a different amount arrived, `amount_mismatch` with `carries_reference` and `accept_blocked`. On a draft with a payment reference a different amount without the reference cannot be accepted (409); the owner can decline it.
 - README: pay the amount shown (outside Bitcoin it ends in a small random tail), payment reference, 429.

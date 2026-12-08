@@ -65,7 +65,7 @@ test("idempotency: the same clientKey creates one draft; a changed amount is ref
   assert.equal(one.json.requests[0].id, three.json.requests[0].id);
   const rows = s.app.db.prepare("SELECT COUNT(*) AS n FROM requests").get().n;
   assert.equal(rows, 1);
-  // The key sent to send21 is stable per request, so send21 dedupes too.
+  // The pair app sends the same idempotency key to send21 for the same request, so a retry gets the same pay link back.
   assert.ok(p.calls.every((c) => c.idempotencyKey === `pair-${k}-0`));
 
   const changed = await s.call("POST", "/api/requests", { token: alex.token, body: { ...body, amount: 51 } });

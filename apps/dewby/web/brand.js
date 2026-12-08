@@ -5,7 +5,7 @@
 window.BRAND = {
   name: "dewby",                       // UI name, wordmark text fallback, wallet memo prefix
   tagline: "Pay friends back. Fresh.",
-  description: "Ask friends for money, split the bill, pay back. You sign in your own wallet. Testnet example.",
+  description: "Ask friends for money, split the bill, pay back. You sign and send it from your own wallet. Testnet example.",
   storagePrefix: "dewby",              // localStorage/sessionStorage keys; keep apps on one origin apart
   poweredBy: true,                     // tiny "powered by send21" line in Settings > About
   siteUrl: "https://send21io.github.io/send21-examples/dewby/", // where it's hosted: share card URLs (og:*)

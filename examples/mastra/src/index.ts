@@ -3,7 +3,7 @@
 // The agent connects to the remote send21 MCP server (https://send21.io/mcp) with Mastra's
 // MCPClient, creates a pay link and reads its status. Receiving addresses are fixed here in
 // code; the model only picks the amount, currency and order reference. The agent never holds
-// keys: send21 never signs or broadcasts, and the payer signs in their own wallet.
+// keys: send21 never signs or broadcasts, and the payer signs and sends it from their own wallet.
 //
 //   npm run dry-run                 no keys needed: lists the live tools and checks the arguments
 //   npm start -- --tools-only       SEND21_API_KEY: create + read status without an LLM
@@ -124,7 +124,7 @@ async function main(): Promise<void> {
     id: "create_pay_link",
     description:
       "Create a send21 pay link so a human can pay. Returns the link and its id. The payer picks a currency, " +
-      "scans one QR code and signs in their own wallet. This tool cannot move funds.",
+      "scans one QR code, then signs and sends it from their own wallet. This tool cannot move funds.",
     inputSchema: z.object({
       fiatAmount: z.number().positive(),
       fiatCurrency: z.string().length(3).describe("ISO 4217 code, e.g. EUR"),
@@ -176,7 +176,7 @@ async function main(): Promise<void> {
     name: "send21 billing agent",
     instructions:
       "You create pay links with send21 and report their status. You never ask for or handle private keys or " +
-      "seed phrases, and you cannot pay or sign: the payer signs in their own wallet. Give the user the pay link.",
+      "seed phrases, and you cannot pay or sign: the payer signs and sends it from their own wallet. Give the user the pay link.",
     model: process.env.MODEL ?? "openai/gpt-5-mini",
     tools: { createPayLink, getPayLinkStatus },
   });

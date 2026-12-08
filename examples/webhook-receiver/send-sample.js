@@ -40,7 +40,7 @@ const res = await fetch(url, {
     "x-send21-delivery": delivery,
     "x-send21-timestamp": String(timestamp),
     "x-send21-signature-v2": signV2(body, delivery, timestamp, secret),
-    "x-send21-signature": sign(body, secret), // legacy, still sent for compatibility
+    "x-send21-signature": sign(body, secret), // older body-only header, no longer sent since 26 November 2026; added here to test the fallback
   },
   body,
 });

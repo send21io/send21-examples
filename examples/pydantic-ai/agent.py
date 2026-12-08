@@ -70,7 +70,7 @@ def tools_only(amount: float, currency: str, order_id: str) -> None:
         print("--- status ---")
         print(json.dumps(get_payment_request(api_key, created["id"]), indent=2, default=str))
     print(
-        "\nA person opens the pay link and signs and sends from their own wallet. "
+        "\nA person opens the pay link, then signs and sends from their own wallet. "
         "Prefer the signed draft.confirmed webhook over polling for production."
     )
 

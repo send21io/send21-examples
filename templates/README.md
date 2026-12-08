@@ -14,7 +14,7 @@ Ready-made agents that do one real job with send21, for the tools builders alrea
 All of them follow the same rules:
 
 - **Agent proposes, human approves.** Pay links only go to receiving addresses the owner approved in the send21 app (passkey or authenticator code). Any other address returns `422 address_not_approved`. An agent can propose an address, but it can never approve one, sign, or send money.
-- **The payer signs in their own wallet.** send21 prepares the pay link and never holds keys or funds.
+- **The payer signs and sends it from their own wallet.** send21 prepares the pay link and never holds keys or funds.
 - **Webhooks are verified and deduplicated by the receiver.** Check `X-Send21-Signature-V2` over the raw body, refuse deliveries more than 5 minutes old, and ignore an `X-Send21-Delivery` id you already handled (send21 retries with the same id).
 - **Amount mismatches are the owner's decision**, never the agent's.
 - **One link per order.** `orderId` + `reuseOpenForOrder: true` + an `Idempotency-Key`.

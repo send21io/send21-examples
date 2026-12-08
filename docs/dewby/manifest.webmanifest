@@ -1,7 +1,7 @@
 {
   "name": "dewby (testnet)",
   "short_name": "dewby",
-  "description": "Ask friends for money, split the bill, pay back. You sign in your own wallet. Testnet example.",
+  "description": "Ask friends for money, split the bill, pay back. You sign and send it from your own wallet. Testnet example.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

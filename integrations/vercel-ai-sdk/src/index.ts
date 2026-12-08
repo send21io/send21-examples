@@ -1,7 +1,7 @@
 // send21 tools for the Vercel AI SDK.
 // send21 prepares payment instructions. It never holds keys or funds, never signs
 // and never broadcasts. A key with the drafts:write scope can create a pay link but
-// cannot move money: the payer opens the link and signs and sends it from their own wallet.
+// cannot move money: the payer opens the link, then signs and sends it from their own wallet.
 import { tool } from "ai";
 import { z } from "zod";
 
@@ -85,7 +85,7 @@ export function send21Tools(opts: Send21Options = {}) {
 
   const createPayLink = tool({
     description:
-      "Create a send21 pay link so a human can pay. You are the RECEIVER. Returns a link; the payer picks a currency, scans one QR and signs and sends it from their own wallet. Tell the payer to pay the amount shown on the pay page, never a rounded amount. This tool cannot move funds. A 429 means try later.",
+      "Create a send21 pay link so a human can pay. You are the RECEIVER. Returns a link; the payer picks a currency, scans one QR, then signs and sends it from their own wallet. Tell the payer to pay the amount shown on the pay page, never a rounded amount. This tool cannot move funds. A 429 means try later.",
     inputSchema: z.object({
       fiatAmount: z.number().positive(),
       fiatCurrency: z.string().length(3).describe("ISO 4217, e.g. EUR, USD, SEK"),

@@ -71,7 +71,7 @@ function renderPayee() {
         <p class="source">${sourceLine()}</p>
         <div class="actions">
           <button class="btn btn-primary" id="create">Create this month's payment</button>
-          <p class="fine">Nothing moves until you sign in your wallet.</p>
+          <p class="fine">Nothing moves until you sign and send it from your own wallet.</p>
         </div>
       </article>
       <div class="limits"><p>This removes one risky step: copying an address from your wallet history, where lookalike addresses can be planted.</p><p>It does not stop every scam. A forged or phished pay link is still a risk, so always check the full address in your wallet before you sign.</p></div>
@@ -103,7 +103,7 @@ function renderDraft(r, state, paid) {
   const heading = state === "paid" ? "Paid" : "Waiting for your signature";
   const lede = state === "paid"
     ? `${esc(payee.label)} has been paid for this month.`
-    : "Open the payment in your own wallet, check the full address there, and sign.";
+    : "Open the payment in your own wallet, check the full address there, then sign and send it from your own wallet.";
   app.innerHTML = `
     <section class="fade-in">
       <p class="eyebrow">Draft created · ${esc(d.memo)}</p>

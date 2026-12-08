@@ -2,7 +2,7 @@
 
 An [Agno](https://docs.agno.com/) agent that connects to the remote send21 MCP server at `https://send21.io/mcp` over Streamable HTTP, creates a pay link or a payment draft, and reads its status.
 
-**The agent only prepares the payment.** send21 never holds keys or funds, never signs and never broadcasts. The scoped API key cannot move money. A person opens the pay link (or the draft) and signs and sends from their own wallet. This is not spend control: there is nothing the key can spend.
+**The agent only prepares the payment.** send21 never holds keys or funds, never signs and never broadcasts. The scoped API key cannot move money. A person opens the pay link (or the draft), then signs and sends from their own wallet. This is not spend control: there is nothing the key can spend.
 
 ## Setup
 

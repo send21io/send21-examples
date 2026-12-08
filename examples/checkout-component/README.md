@@ -4,7 +4,7 @@
 
 A drop-in `<send21-checkout>` web component and a minimal Node.js shop backend that together add "Pay with crypto" to any webshop, whatever the frontend framework.
 
-send21 is non-custodial. It prepares payment drafts and pay links; the payer opens the link, picks an asset, scans one QR code and signs in their own wallet. The money goes straight from the payer's wallet to the shop's own address. send21 never holds keys or funds, never signs and never broadcasts.
+send21 is non-custodial. It prepares payment drafts and pay links; the payer opens the link, picks an asset, scans one QR code, then signs and sends it from their own wallet. The money goes straight from the payer's wallet to the shop's own address. send21 never holds keys or funds, never signs and never broadcasts.
 
 <p align="center"><img src="docs/screenshot.png" alt="Demo shop with the send21-checkout component showing the amount, a QR code, an Open pay page button and the accepted assets" width="640"></p>
 
@@ -52,7 +52,7 @@ sequenceDiagram
     S->>A: POST /api/v1/payment-requests<br/>Authorization: Bearer s21_... (scoped key)<br/>Idempotency-Key: checkout-ORDERID-UUID<br/>{fiatAmount, fiatCurrency, orderId, options, reuseOpenForOrder: true}
     A-->>S: {id, payPath, status: Open, expiresAt, options}
     S-->>B: payUrl, QR, assets (no addresses, no key)
-    B->>W: payer opens https://send21.io/pay/..., picks an asset, signs in own wallet
+    B->>W: payer opens https://send21.io/pay/..., picks an asset, signs and sends it from their own wallet
     W-->>W: funds go straight to the shop's address
     loop every 3 s
         B->>S: GET /checkout/:orderId/status

@@ -2,7 +2,7 @@
 
 A minimal [Mastra](https://mastra.ai) agent that gets paid through send21. It connects to the remote send21 MCP server at `https://send21.io/mcp` with Mastra's `MCPClient` (`@mastra/mcp`), creates a pay link and reads its status.
 
-**The agent never holds keys.** send21 only prepares payment instructions: it never holds keys or funds, never signs and never broadcasts. The scoped API key the agent uses can create a pay link but cannot move money. The payer opens the link, picks a currency, scans one QR code and signs in their own wallet, and the funds go straight to your address.
+**The agent never holds keys.** send21 only prepares payment instructions: it never holds keys or funds, never signs and never broadcasts. The scoped API key the agent uses can create a pay link but cannot move money. The payer opens the link, picks a currency, scans one QR code, then signs and sends it from their own wallet, and the funds go straight to your address.
 
 ## Setup
 

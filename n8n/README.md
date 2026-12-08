@@ -6,7 +6,7 @@ An importable n8n workflow, [`send21-pay-link-workflow.json`](send21-pay-link-wo
 2. **Create pay link:** `POST /api/v1/payment-requests` with an `Idempotency-Key` header, then builds the pay link `https://send21.io` + `payPath`.
 3. **Webhook receiver:** receives send21 deliveries, verifies `X-Send21-Signature-V2` (`t=<timestamp>,v1=<hex HMAC-SHA256 of "<timestamp>.<delivery id>.<raw body>">`, refusing deliveries older than 5 minutes), falls back to the v1 `X-Send21-Signature` (HMAC-SHA256 of the raw body) only when no V2 header is present, answers 401 on a bad signature and 200 otherwise, then routes `draft.confirmed` to "Mark order paid" and `draft.amount_mismatch` to "Flag for review".
 
-send21 prepares payment instructions. The payer opens the pay link and signs in their own wallet; send21 never holds keys or funds, never signs and never broadcasts.
+send21 prepares payment instructions. The payer opens the pay link, then signs and sends it from their own wallet; send21 never holds keys or funds, never signs and never broadcasts.
 
 ## Setup
 

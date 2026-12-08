@@ -2,7 +2,7 @@
   "name": "send21-pair",
   "version": "0.1.0",
   "private": true,
-  "description": "TESTNET peer-to-peer payments prototype on send21: pair with a link or QR, request and pay in local money, the payer signs in their own wallet.",
+  "description": "TESTNET peer-to-peer payments prototype on send21: pair with a link or QR, request and pay in local money, the payer signs and sends it from their own wallet.",
   "type": "module",
   "license": "MIT",
   "engines": {

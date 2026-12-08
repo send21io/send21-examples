@@ -32,7 +32,7 @@ export function parseCommand(text) {
 
 export function menuText(menu) {
   const lines = Object.entries(menu).map(([k, v]) => `pay ${k} - ${v.label ?? k}: ${v.amount} ${v.currency}`);
-  return `Reply with one of:\n${lines.join("\n")}\nYou get a send21 pay link and sign and send from your own wallet.`;
+  return `Reply with one of:\n${lines.join("\n")}\nYou get a send21 pay link, then sign and send from your own wallet.`;
 }
 
 /** At most `max` new links per sender per window, so a stranger cannot mass-create links. */

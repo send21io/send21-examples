@@ -1042,7 +1042,7 @@ function deskHero() {
       <li>${icon("qr")}<span><b>Show a QR.</b> Anyone can pay, no app needed.</span></li>
     </ul>
     <div class="openphone">${qrBox(url, `QR code to open ${B.name} on your phone`)}<div><b>Open it on your phone</b><span class="muted small">Scan with the camera. Or try it right here: tap “Try it alone with a demo friend”.</span></div></div>
-    <p class="small muted">${icon("flask", { size: 16 })}Test money only. You sign in your own wallet; nobody here holds your keys or funds.</p>
+    <p class="small muted">${icon("flask", { size: 16 })}Test money only. You sign and send it from your own wallet; nobody here holds your keys or funds.</p>
     <p class="small"><a href="${esc(B.codeUrl)}" rel="noopener">${icon("code", { size: 16 })}Source code</a></p>`;
 }
 

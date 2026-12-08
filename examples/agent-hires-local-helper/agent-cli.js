@@ -55,5 +55,5 @@ say(`  ${again.draft?.id === d.id ? "same draft returned, no second draft was cr
 
 const st = await readDraftStatus(mcp, d.id);
 say(`\nagent -> get_draft_status: ${st.status}`);
-say(`\nNext: the owner opens the payment in their own wallet, checks the full address there and signs.`);
+say(`\nNext: the owner opens the payment in their own wallet, checks the full address there, then signs and sends it.`);
 say(`The agent never signs and never pays. Paid shows up as a signed draft.confirmed webhook.`);

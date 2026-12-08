@@ -1,6 +1,6 @@
 // Agent-side example: create a send21 payment request (pay link) through the
 // send21 MCP server. The agent only prepares the payment instructions. The
-// payer opens the link and signs in their own wallet. send21 never holds keys
+// payer opens the link, then signs and sends it from their own wallet. send21 never holds keys
 // or funds, never signs and never broadcasts.
 //
 // Usage:
@@ -181,7 +181,7 @@ async function main() {
 
     console.log(`Payment request ${request.id} (${request.status}), expires ${request.expiresAt}`);
     console.log(`Pay link: ${payLink}`);
-    console.log("Send this link to the payer. They pick a currency, scan one QR and sign in their own wallet.");
+    console.log("Send this link to the payer. They pick a currency, scan one QR, then sign and send it from their own wallet.");
   } finally {
     await client.close();
   }

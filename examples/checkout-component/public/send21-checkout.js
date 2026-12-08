@@ -14,7 +14,7 @@
 //   send21:expired detail: { orderId }
 //   send21:error   detail: { orderId, message }
 //
-// The payer opens the pay link, picks an asset and signs in their own wallet.
+// The payer opens the pay link, picks an asset, then signs and sends it from their own wallet.
 // send21 is non-custodial: it never holds keys or funds.
 //
 // Theme with CSS custom properties on the element (defaults: send21 brand):
@@ -98,7 +98,7 @@ const TEMPLATE = `
     <ul part="assets" id="assets" aria-labelledby="assets-label"></ul>
   </div>
   <p class="status waiting" part="status" id="status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="status-text">Preparing your pay link…</span></p>
-  <p class="note" part="note" id="note">Scan the QR code or open the pay page, pick an asset and sign in your own wallet. The payment goes straight to the shop; send21 never holds keys or funds.</p>
+  <p class="note" part="note" id="note">Scan the QR code or open the pay page, pick an asset, then sign and send it from your own wallet. The payment goes straight to the shop; send21 never holds keys or funds.</p>
 </section>`;
 
 const TERMINAL = new Set(["paid", "expired"]);

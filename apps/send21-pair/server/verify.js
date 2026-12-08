@@ -12,7 +12,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // too, a copied delivery cannot be replayed later: refuse deliveries whose
 // timestamp is more than 5 minutes away from now.
 //
-// Legacy fallback, still sent for compatibility with existing integrations:
+// Legacy fallback, no longer sent by send21 (since 26 November 2026), still accepted here:
 //
 //   X-Send21-Signature: sha256=<lowercase hex HMAC-SHA256 of the raw body>
 //

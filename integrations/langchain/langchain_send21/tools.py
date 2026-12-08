@@ -99,7 +99,7 @@ class Send21CreatePayLinkTool(BaseTool):
     name: str = "send21_create_pay_link"
     description: str = (
         "Create a send21 pay link so a human can pay you. Returns a link; the payer picks a currency, "
-        "scans one QR and signs and sends it from their own wallet. Tell the payer to pay the amount shown "
+        "scans one QR, then signs and sends it from their own wallet. Tell the payer to pay the amount shown "
         "on the pay page, never a rounded amount. This tool cannot move funds. A 429 means try later."
     )
     args_schema: type[BaseModel] = CreatePayLinkInput
