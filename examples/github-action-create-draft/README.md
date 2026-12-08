@@ -25,7 +25,7 @@ A complete workflow is in [`example-workflow.yml`](example-workflow.yml). It run
 
 The key needs `drafts:write` (and `drafts:read` to print status). On default ApprovedOnly accounts, `receiver-address` must already be approved in send21 (passkey or authenticator code). Account keys use the live networks; https://send21.io/demo is the testnet demo.
 
-The comment shows the amount to pay with every digit (`amountSats`; outside Bitcoin it ends in a small random tail, `amountTailBaseUnits`), and for Solana and EVM token drafts the `paymentReference` (and its calldata, for a wallet that builds the transfer itself). The payer pays the amount shown, never a rounded amount. A 429 from send21 fails the step: wait and run it again later. Why: https://send21.io/docs/currencies#why-odd-amount
+The comment shows the amount to pay with every digit (`amountSats`; every on-chain amount ends in a small random tail, `amountTailBaseUnits`), and for Solana and EVM token drafts the `paymentReference` (and its calldata, for a wallet that builds the transfer itself). The payer pays the amount shown, never a rounded amount. A 429 from send21 fails the step: wait and run it again later. Why: https://send21.io/docs/currencies#why-odd-amount
 
 The default idempotency key is `send21-draft-<owner>/<repo>#<issue-number>`, so re-running the workflow on the same issue returns the same draft instead of creating another one.
 

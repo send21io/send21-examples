@@ -91,7 +91,7 @@ async function send21(method, path, { apiKey, body, idempotencyKey }) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
-  if (res.status === 429) throw new Error("send21 API 429: try later. send21 limits requests (300 a minute per key) and payments (at most 100 an hour to one receiving address outside Bitcoin). Nothing was created. Run the workflow again later.");
+  if (res.status === 429) throw new Error("send21 API 429: try later. send21 limits requests (300 a minute per key) and payments (at most 100 an hour to one receiving address). Nothing was created. Run the workflow again later.");
   if (!res.ok) throw new Error(`send21 API ${res.status}: ${text}`);
   return text ? JSON.parse(text) : {};
 }

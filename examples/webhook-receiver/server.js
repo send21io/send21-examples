@@ -53,7 +53,7 @@ export function handleEvent(payload, log = console.log) {
       // paymentReference, a different amount that does not carry the reference cannot be
       // accepted (409; amountMismatch.acceptBlocked says why): decline it.
       // Reconcile on draftId, orderId, amountSats or the fiat price, never on the crypto
-      // amount the shop first asked for (outside Bitcoin amountSats includes a random tail).
+      // amount the shop first asked for (on-chain, amountSats includes a random tail).
       log(
         `amount mismatch, needs review: order=${data.orderId ?? "-"} draft=${data.draftId} ` +
           `received ${data.receivedAmount ?? "?"} ${data.sentCurrency ?? ""}, billed ${data.sentAmount ?? "?"} ${data.sentCurrency ?? ""} ` +

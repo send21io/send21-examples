@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- README: send21 adds a small random tail to every on-chain amount (under one cent on tokens, SOL and ETH, and at most 999 satoshis on Bitcoin), which now includes Bitcoin.
+- README and `Send21TryLater`: the limit of at most 100 payments an hour to one receiving address now covers Bitcoin too.
+
 ## 0.1.5
 
 - README and package description: the payer signs and sends it from their own wallet.

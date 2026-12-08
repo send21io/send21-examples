@@ -1,6 +1,6 @@
 [project]
 name = "langchain-send21"
-version = "0.1.5"
+version = "0.1.6"
 description = "send21 tools for LangChain. Crypto pay links and API for people and AI agents. The payer signs and sends it from their own wallet."
 readme = "README.md"
 license = { text = "MIT" }

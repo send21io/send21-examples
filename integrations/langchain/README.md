@@ -38,9 +38,9 @@ agent.invoke({"messages": [{"role": "user", "content": "Create a pay link for 40
 
 ### Amounts, payment reference and rate limits
 
-- Outside Bitcoin send21 adds a small random tail to every amount (under one cent for stablecoins: 50 USDC becomes for example 50.004317 USDC). The payer pays the amount shown on the pay page, never a rounded amount. Why: https://send21.io/docs/currencies#why-odd-amount
+- send21 adds a small random tail to every on-chain amount (under one cent on tokens, SOL and ETH, and at most 999 satoshis on Bitcoin: 50 USDC becomes for example 50.004317 USDC). The payer pays the amount shown on the pay page, never a rounded amount. Why: https://send21.io/docs/currencies#why-odd-amount
 - Solana payments, and USDC, USDT and EURC on Ethereum, Base, Arbitrum and Polygon, also carry a `paymentReference`. These tools return a pay link; the amount and reference are on the draft the payer's choice creates (`amountSats`, `amountTailBaseUnits`, `paymentReference`, `tokenAddress`). An agent that pays a draft itself sends `amountSats` exactly, with `paymentReference.calldata` as the transaction data to `tokenAddress` on EVM chains, or the reference added to the transfer on Solana, signed and sent from its operator's own wallet. Without the reference a transfer counts by its exact amount only if it lands 15 seconds or more after the payment was created.
-- A 429 (300 requests a minute per key; at most 100 payments an hour to one receiving address outside Bitcoin) raises `Send21TryLater`. Wait and try later; do not retry at once.
+- A 429 (300 requests a minute per key; at most 100 payments an hour to one receiving address) raises `Send21TryLater`. Wait and try later; do not retry at once.
 
 Supported pairs: BTC on Bitcoin and Lightning; wrapped BTC on Solana and WBTC on Ethereum (currency `Btc`); USDC on Solana, Ethereum, Base, Arbitrum, Polygon; USDT on Solana and Ethereum; EURC on Solana, Ethereum, Base; SOL; ETH on Ethereum, Base, Arbitrum. Others are refused before any API call.
 

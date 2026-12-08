@@ -35,12 +35,12 @@ def explain_send21_error(text: str) -> Optional[str]:
 
 class Send21TryLater(RuntimeError):
     """send21 answered 429: a rate limit (300 requests a minute per key, or at most 100 payments an
-    hour to one receiving address outside Bitcoin). It is "try later", not an error to retry at once."""
+    hour to one receiving address). It is "try later", not an error to retry at once."""
 
 
 TRY_LATER = (
     "429: send21 is limiting how fast requests or payments are made (300 requests a minute per key; "
-    "at most 100 payments an hour to one receiving address outside Bitcoin). Nothing was created. "
+    "at most 100 payments an hour to one receiving address). Nothing was created. "
     "Try again later; do not retry at once."
 )
 

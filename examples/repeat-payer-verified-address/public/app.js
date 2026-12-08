@@ -95,7 +95,7 @@ async function create(ev) {
 
 function renderDraft(r, state, paid) {
   const d = r.draft, c = r.checks;
-  const amountAsset = (d.amountBaseUnits / 1e6).toFixed(6); // every digit: outside Bitcoin the amount ends in a small random tail
+  const amountAsset = (d.amountBaseUnits / 1e6).toFixed(6); // every digit: every on-chain amount ends in a small random tail
   const where = c.checks.map((x) => x.where === "draft.receiverAddress" ? "the draft" : x.where.startsWith("tx-template") ? "the wallet instructions" : "the QR link").join(", ").replace(/, ([^,]*)$/, " and $1");
   const banner = c.allMatch
     ? `<div class="banner ok" role="status"><span class="icon">${ICON.check}</span><div><strong>Address matches your ${kind()}</strong><p>All ${payee.address.length} characters match in ${where}.</p></div></div>`

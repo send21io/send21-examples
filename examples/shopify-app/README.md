@@ -67,7 +67,7 @@ tunnel (e.g. `cloudflared`) during development.
   the order in Shopify admin.
 - The order is marked paid only when the confirmed payment belongs to the pay link the app
   created for that order, in the order's currency and total.
-- Underpayments/overpayments: send21 matches the exact amount to pay (outside Bitcoin it ends in a
+- Underpayments/overpayments: send21 matches the exact amount to pay (every on-chain amount ends in a
   small random tail, so the payer pays the amount shown, never a rounded one). A different amount
   waits for your decision in send21; if you accept it there, the order is marked paid on the
   `draft.confirmed` that follows. On a payment with a payment reference (Solana, and USDC, USDT or

@@ -21,7 +21,7 @@ Create calls send an `Idempotency-Key` header. A payment request output includes
 
 **Payment Event (Webhook)** registers a public HTTPS URL with `POST /api/v1/webhooks` when you publish the flow, and deletes it when you turn the flow off. It verifies **`X-Send21-Signature-V2`** (`t=<timestamp>,v1=<hex HMAC-SHA256 of "<timestamp>.<delivery id>.<raw body>">`) and refuses deliveries older than 5 minutes.
 
-`draft.amount_mismatch` is not a payment: a transfer within 10% of the billed amount waits until you accept or decline it. The money is already in the receiving wallet. With a shortfall policy, small shortfalls can be accepted automatically; overpayments always wait for a person.
+`draft.amount_mismatch` is not a payment: a transfer within 10% of the billed amount waits until you accept or decline it. The money is already in the receiving wallet. With a shortfall policy, small shortfalls are accepted automatically only when the transfer carries the payment reference (so never on Bitcoin or native ETH, which have none); overpayments always wait for a person.
 
 ## Local build
 

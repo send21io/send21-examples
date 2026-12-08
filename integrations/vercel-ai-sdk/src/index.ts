@@ -37,11 +37,11 @@ export function explainSend21Error(text: string): string | null {
 }
 
 /** send21 answered 429: a rate limit (300 requests a minute per key, or at most 100 payments an hour to
- *  one receiving address outside Bitcoin). It means "try later", not an error to retry at once. */
+ *  one receiving address). It means "try later", not an error to retry at once. */
 export class Send21TryLaterError extends Error {
   constructor(public retryAfterSeconds?: number) {
     super(
-      "429: send21 is limiting how fast requests or payments are made (300 requests a minute per key; at most 100 payments an hour to one receiving address outside Bitcoin). Nothing was created. Try again later; do not retry at once." +
+      "429: send21 is limiting how fast requests or payments are made (300 requests a minute per key; at most 100 payments an hour to one receiving address). Nothing was created. Try again later; do not retry at once." +
         (retryAfterSeconds ? ` Retry-After: ${retryAfterSeconds} seconds.` : ""),
     );
     this.name = "Send21TryLaterError";

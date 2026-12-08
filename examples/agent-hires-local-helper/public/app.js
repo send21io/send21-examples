@@ -103,7 +103,7 @@ function renderReview() {
   const d = review.draft;
   const isPaid = phase === "paid";
   const match = review.addressCheck.match;
-  const assetAmount = (d.amountBaseUnits / 1e6).toFixed(6); // every digit: outside Bitcoin the amount ends in a small random tail
+  const assetAmount = (d.amountBaseUnits / 1e6).toFixed(6); // every digit: every on-chain amount ends in a small random tail
   app.innerHTML = `
     <section class="fade-in">
       <p class="eyebrow">${isPaid ? "Done" : "Owner review"} · ${esc(task.title)}</p>

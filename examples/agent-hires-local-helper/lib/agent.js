@@ -103,8 +103,8 @@ export async function readDraftStatus(mcp, draftId) {
 
 // Mark paid only for this task's draft, asset, network and amount to pay.
 // draft.confirmed carries draftId, sentCurrency, network and amountSats (base units). The draft's amount
-// (amountBaseUnits, the same number as amountSats) includes the random security tail send21 adds outside
-// Bitcoin, so compare against the draft that was created, never against the fiat-converted crypto amount;
+// (amountBaseUnits, the same number as amountSats) includes the random security tail send21 adds to every
+// on-chain amount, so compare against the draft that was created, never against the fiat-converted crypto amount;
 // the amount the draft asked for in crypto before the tail would never match.
 // orderId is only set for pay-link payments, so a draft is matched by its id.
 export function confirmsDraft(event, data, draft) {

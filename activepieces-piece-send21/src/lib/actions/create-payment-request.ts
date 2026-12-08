@@ -83,7 +83,7 @@ export const createPaymentRequest = createAction({
     absorbUpToPercent: Property.Number({
       displayName: 'Shortfall Absorb Up To Percent',
       description:
-        'Automatically accept payments that arrive up to this percent short. Overpayments always wait for a person. Leave empty to turn this off.',
+        'Automatically accept payments that arrive up to this percent short, but only when the transfer carries the payment reference (so never on Bitcoin or native ETH, which have none). Overpayments always wait for a person. Leave empty to turn this off.',
       required: false,
     }),
   },
